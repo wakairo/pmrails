@@ -55,7 +55,7 @@ Podmanが必要です。[Podmanインストール手順](https://podman.io/docs/
 
 **後述のモード3で`pmrails-compose`を利用する場合は、`podman-compose`も必要です。**
 
-> **重要:** PyPIから比較的新しいバージョンの`podman-compose`をインストールする必要があります。デフォルトのOSパッケージマネージャー（`apt`など）が提供するバージョンは古すぎることが多く、PmRailsで正しく動作しない場合があります。インストールには[`pipx`](https://pipx.pypa.io/stable/how-to/install-pipx/)を使用することを強くお勧めします。
+> **重要:** PyPIから比較的新しいバージョンの`podman-compose`をインストールする必要があります。デフォルトのOSパッケージマネージャー（`apt`など）が提供するバージョンは古すぎることが多く、PmRailsで正しく動作しない場合があります。インストールには[`pipx`](https://pipx.pypa.io/stable/how-to/install-pipx.html)を使用することを強くお勧めします。
 
 Ubuntu/Debianで`pipx`を使用するインストール例:
 
@@ -72,7 +72,7 @@ exec $SHELL -l
 pipx install podman-compose
 ```
 
-その他のOSでは、[公式のpipxインストールガイド](https://pipx.pypa.io/stable/how-to/install-pipx/)に従って`pipx`をインストールし、`pipx install podman-compose`を実行してください。詳細は、[podman-composeリポジトリ](https://github.com/containers/podman-compose)を参照してください。
+その他のOSでは、[公式のpipxインストールガイド](https://pipx.pypa.io/stable/how-to/install-pipx.html)に従って`pipx`をインストールし、`pipx install podman-compose`を実行してください。詳細は、[podman-composeリポジトリ](https://github.com/containers/podman-compose)を参照してください。
 
 ### PmRailsのインストール
 
