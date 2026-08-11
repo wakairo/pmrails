@@ -28,13 +28,18 @@ sudo gem install rake minitest rubocop rubocop-rails-omakase thor activesupport 
 
 ### Running Tests and Linters
 
-All tests and linters must pass before a pull request can be merged. The Rakefile provides convenient tasks to handle this:
+All tests and linters in the fast `rake ci` suite must pass before a pull request can be merged. Run it before pushing:
 
-- **`rake ci`**: Runs the complete CI pipeline for both Ruby and shell code. **Run this before pushing your commits.**
-- **`rake test`**: Runs only the test suites (`minitest` and `bats`), skipping the linters.
-- **`rake shell:format:fix`**: Automatically applies standard formatting to all shell scripts using `shfmt`.
-- **`rake ruby:rubocop:autocorrect`**: Autocorrects RuboCop offenses (only when safe to do so).
-- **`rake ruby:coverage` / `rake shell:coverage`**: Runs tests and generates HTML coverage reports in the `coverage/` directory.
+```sh
+rake ci
+```
+
+Useful focused tasks include:
+
+- **`rake test`**: Run the Ruby and shell test suites without linters.
+- **`rake shell:format:fix`**: Apply `shfmt` formatting to shell files.
+- **`rake ruby:rubocop:autocorrect`**: Apply safe RuboCop corrections.
+- **`rake ruby:coverage` / `rake shell:coverage`**: Generate coverage reports.
   > *Note on Coverage: You do not need to aim for 100% coverage. We use it primarily as a diagnostic tool to ensure tests are exercising the intended paths. For shell scripts in particular, due to technical limitations in `kcov` and `bash`, lines inside or around subshells (e.g., `(...)` or `$(...)`) are sometimes incorrectly reported as uncovered.*
 
 RuboCop, ShellCheck, and Bats use incremental checks and are skipped when their relevant inputs have not changed. Add `-B` to any corresponding Rake command to force it to run, such as `rake -B shell:test` or `rake -B ci`.
@@ -62,3 +67,34 @@ rake ruby:test:update_golden_master
 ```
 
 > **Tip:** Always use `git diff` after running this task to carefully verify the changes in `test/ruby/fixtures/expected/` before committing them. This ensures your modifications produced the exact output you intended.
+
+### Release Testing
+
+Before a release, run the slower database-services E2E test:
+
+```sh
+rake integration:database_services
+```
+
+It creates a small Rails scaffold for every database preset and exercises database CRUD and Selenium-backed system tests with real Podman services. It is intentionally separate from the fast `rake ci` task.
+
+For a focused run, set `PMRAILS_E2E_DATABASES` to a space-separated list of names accepted by `pmrails-init --database`:
+
+```sh
+PMRAILS_E2E_DATABASES="sqlite3 postgresql" rake integration:database_services
+```
+
+An empty or unknown selection fails before creating an application.
+
+#### Cleaning Up an Interrupted E2E Run
+
+If the database-services integration test is interrupted, E2E resources may remain. Identify them by these name patterns before removing them:
+
+```sh
+podman ps -a --format '{{.Names}}' | grep '^pmrails_e2e_'
+podman network ls --format '{{.Name}}' | grep '^pmrails_e2e_'
+podman image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '(^|/)pmrails-pmrails_e2e_'
+podman volume ls --format '{{.Name}}' | grep -E '^(pmrails_e2e_|pmrails-gem_home-.*-e2e-)'
+```
+
+After confirming the results, remove them with the corresponding `podman rm`, `podman network rm`, `podman image rm`, and `podman volume rm` commands.

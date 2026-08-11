@@ -113,13 +113,15 @@ SHELL_PRODUCTION_FILE_GLOBS = [
 ].freeze
 SHELL_TEST_BASH_GLOB = "test/bats/*.bash"
 SHELL_TEST_BATS_GLOB = "test/bats/*.bats"
+SHELL_INTEGRATION_BATS_GLOB = "test/integration/*.bats"
 SHELL_TEST_FILE_GLOBS = [
   SHELL_TEST_BASH_GLOB,
   SHELL_TEST_BATS_GLOB
 ].freeze
-SHELL_SOURCE_FILE_GLOBS = (SHELL_PRODUCTION_FILE_GLOBS + SHELL_TEST_FILE_GLOBS).freeze
+SHELL_SOURCE_FILE_GLOBS = (SHELL_PRODUCTION_FILE_GLOBS + SHELL_TEST_FILE_GLOBS + [ SHELL_INTEGRATION_BATS_GLOB ]).freeze
 SHELL_TEST_HELPER_FILES = FileList[SHELL_TEST_BASH_GLOB]
 SHELL_TEST_FILES = FileList[SHELL_TEST_BATS_GLOB]
+SHELL_INTEGRATION_BATS_FILES = FileList[SHELL_INTEGRATION_BATS_GLOB]
 SHELL_TEST_STAMP = "#{RAKE_DIR}/shell_test.stamp"
 SHELL_LINT_STAMP = "#{RAKE_DIR}/shell_lint.stamp"
 SHELL_COVERAGE_DIR = "coverage/shell"
@@ -204,6 +206,15 @@ namespace :dev do
       FileUtils.install(File.expand_path(PRE_COMMIT_HOOK_SOURCE, __dir__), hook_path, mode: 0o755)
       puts "Installed pre-commit hook at #{hook_path}"
     end
+  end
+end
+
+namespace :integration do
+  desc "Run Rails and system tests against supported database presets"
+  task :database_services do
+    ensure_command!("podman")
+    ensure_command!("podman-compose")
+    sh ensure_command!("bats"), *SHELL_INTEGRATION_BATS_FILES
   end
 end
 
