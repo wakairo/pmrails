@@ -55,6 +55,29 @@ The following legacy commands are kept for backward compatibility and will be re
 You must have Podman installed.
 Follow the [Podman Installation Instructions](https://podman.io/docs/installation) for your operating system.
 
+On Ubuntu/Debian, install Podman with:
+
+```sh
+sudo apt update
+sudo apt install podman
+```
+
+PmRails uses short image names such as `ruby:latest`. Verify that Podman can resolve them:
+
+```sh
+podman pull ruby:latest
+```
+
+If this fails with a `short-name ... did not resolve` error, configure an unqualified-image search registry. For Ubuntu/Debian using Docker Hub:
+
+```sh
+sudo mkdir -p /etc/containers/registries.conf.d
+printf 'unqualified-search-registries = ["docker.io"]\n' | sudo tee /etc/containers/registries.conf.d/pmrails.conf > /dev/null
+podman pull ruby:latest
+```
+
+Only configure registries you trust, because Podman uses this list to resolve unqualified image names.
+
 **If you plan to use `pmrails-compose` (Mode 3), you also need `podman-compose`.**
 
 > **Important:** You must install a recent version of `podman-compose` from PyPI. The versions provided by default OS package managers (such as `apt`) are often too old and may not work correctly with PmRails. We highly recommend using [`pipx`](https://pipx.pypa.io/stable/how-to/install-pipx.html) for the installation.
@@ -159,7 +182,7 @@ cd ~/tmp
 Create a new Rails application, specifying the Rails version and any `rails new` options you need. For example:
 
 ```sh
-pmrails-new 8.1 new_app --database=postgresql
+pmrails-new 8.1 sample_app1 --database=postgresql
 ```
 
 > **Note:** Numeric versions like `8.1` expand to `'~> 8.1.0'`. To pin the exact version, use `'= 8.1.0'` (see [details](#rails-version-requirement-for-new-apps)).
@@ -183,7 +206,7 @@ cd ~/tmp
 Create a new Rails application with `pmrails-new-plus`:
 
 ```sh
-pmrails-new-plus 8.1 sample_app
+pmrails-new-plus 8.1 sample_app2
 ```
 
 > **Note:** Numeric versions like `8.1` expand to `'~> 8.1.0'`. To pin the exact version, use `'= 8.1.0'` (see [details](#rails-version-requirement-for-new-apps)).
@@ -201,7 +224,7 @@ When using this command, any `rails new` options can be specified after the appl
 Navigate to the application directory:
 
 ```sh
-cd sample_app
+cd sample_app2
 ```
 
 Use `pmrails-run` to run Rails commands. For example, to start the server:
@@ -249,7 +272,7 @@ First, create a new Rails application. For example:
 ```sh
 mkdir -p ~/tmp
 cd ~/tmp
-pmrails-new-plus 8.1 sample_app --database=postgresql
+pmrails-new-plus 8.1 sample_app3 --database=postgresql
 ```
 
 > **Note:** Numeric versions like `8.1` expand to `'~> 8.1.0'`. To pin the exact version, use `'= 8.1.0'` (see [details](#rails-version-requirement-for-new-apps)).
@@ -257,7 +280,7 @@ pmrails-new-plus 8.1 sample_app --database=postgresql
 Then move into the new application directory and generate the PmRails setting files:
 
 ```sh
-cd sample_app
+cd sample_app3
 pmrails-init --database=postgresql
 ```
 
