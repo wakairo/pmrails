@@ -53,6 +53,29 @@ PmRailsは以下のコマンドを提供します。
 
 Podmanが必要です。[Podmanインストール手順](https://podman.io/docs/installation)の中からお使いのOS用の手順に従ってください。
 
+Ubuntu/DebianでPodmanをインストールする例:
+
+```sh
+sudo apt update
+sudo apt install podman
+```
+
+PmRailsは`ruby:latest`のような短縮イメージ名を使用します。Podmanがこれらの名前を解決できることを確認してください。
+
+```sh
+podman pull ruby:latest
+```
+
+このコマンドが`short-name ... did not resolve`エラーで失敗する場合は、非修飾イメージ名の検索に使用するレジストリを設定してください。Ubuntu/DebianでDocker Hubを使用する場合には、以下のように設定します。
+
+```sh
+sudo mkdir -p /etc/containers/registries.conf.d
+printf 'unqualified-search-registries = ["docker.io"]\n' | sudo tee /etc/containers/registries.conf.d/pmrails.conf > /dev/null
+podman pull ruby:latest
+```
+
+なお、Podmanはこの一覧を使用して非修飾イメージ名全般を解決するため、信頼できるレジストリだけを設定してください。
+
 **後述のモード3で`pmrails-compose`を利用する場合は、`podman-compose`も必要です。**
 
 > **重要:** PyPIから比較的新しいバージョンの`podman-compose`をインストールする必要があります。デフォルトのOSパッケージマネージャー（`apt`など）が提供するバージョンは古すぎることが多く、PmRailsで正しく動作しない場合があります。インストールには[`pipx`](https://pipx.pypa.io/stable/how-to/install-pipx.html)を使用することを強くお勧めします。
@@ -159,7 +182,7 @@ cd ~/tmp
 以下の例のように、使用したいRailsバージョンと`rails new`のオプションを指定して新しいRailsアプリケーションを作成します。
 
 ```sh
-pmrails-new 8.1 new_app --database=postgresql
+pmrails-new 8.1 sample_app1 --database=postgresql
 ```
 
 > **注意:** `8.1`のような数値のみの指定は`'~> 8.1.0'`に自動展開されます。バージョンを厳密に指定する場合は`'= 8.1.0'`を使用してください（[詳細](#新規作成時のrailsバージョン指定)）。
@@ -185,7 +208,7 @@ cd ~/tmp
 `pmrails-new-plus`を使って新しいRailsアプリケーションを作成します。
 
 ```sh
-pmrails-new-plus 8.1 sample_app
+pmrails-new-plus 8.1 sample_app2
 ```
 
 > **注意:** `8.1`のような数値のみの指定は`'~> 8.1.0'`に自動展開されます。バージョンを厳密に指定する場合は`'= 8.1.0'`を使用してください（[詳細](#新規作成時のrailsバージョン指定)）。
@@ -203,7 +226,7 @@ pmrails-new-plus 8.1 sample_app
 作成したアプリケーションのディレクトリに移動します。
 
 ```sh
-cd sample_app
+cd sample_app2
 ```
 
 Railsのコマンドを実行するには`pmrails-run`を使用します。
@@ -252,7 +275,7 @@ gemは、`pmrails-run`と同じように、PmRailsが管理するgemストアを
 ```sh
 mkdir -p ~/tmp
 cd ~/tmp
-pmrails-new-plus 8.1 sample_app --database=postgresql
+pmrails-new-plus 8.1 sample_app3 --database=postgresql
 ```
 
 > **注意:** `8.1`のような数値のみの指定は`'~> 8.1.0'`に自動展開されます。バージョンを厳密に指定する場合は`'= 8.1.0'`を使用してください（[詳細](#新規作成時のrailsバージョン指定)）。
@@ -260,7 +283,7 @@ pmrails-new-plus 8.1 sample_app --database=postgresql
 次に、作成したアプリケーションのディレクトリへ移動し、PmRails設定ファイル一式を生成します。
 
 ```sh
-cd sample_app
+cd sample_app3
 pmrails-init --database=postgresql
 ```
 
