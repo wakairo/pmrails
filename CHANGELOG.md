@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [2.0.0] - 2026-08-24
+
 ### Added
 
 - `pmrails-run` for running arbitrary commands inside a single Rails container with project-local runtime directories under `.pmrails/var/`.
@@ -16,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Compose-based development workflow with built-in Selenium support and database presets for SQLite3, PostgreSQL, MySQL, Trilogy, and MariaDB variants.
 - Automatic patching of `test/application_system_test_case.rb` during `pmrails-init` so system tests can run against a remote Selenium container.
 - Layered configuration loading from system, user, project, and project-local config files.
-- Support for `PMRAILS_RUBY_VERSION`, `PMRAILS_RUBY_VERSION_SUFFIX`, `PMRAILS_RUBY_VERSION_AT_NEW`, `PMRAILS_PORTS`, `PMRAILS_PROJECT_NAME`, `PMRAILS_DOCKERFILE`, `PMRAILS_BUILD_CONTEXT`, and `PMRAILS_COMPOSE_FILE`.
+- Support for `PMRAILS_RUBY_VERSION`, `PMRAILS_RUBY_VERSION_SUFFIX`, `PMRAILS_RUBY_VERSION_AT_NEW`, `PMRAILS_PORTS`, `PMRAILS_PROJECT_NAME`, `PMRAILS_DOCKERFILE`, `PMRAILS_BUILD_CONTEXT`, `PMRAILS_COMPOSE_FILE`, `PMRAILS_GEM_HOME_ABI`, and `PMRAILS_SYS_CONF`.
+- The `:AUTO` configuration value for reverting a setting to automatic resolution or its default.
 - Support for custom `Dockerfile` and `compose.yaml`, with a dedicated build context for project-specific images.
 - Introduce shared `GEM_HOME` named volumes so compatible PmRails containers can reuse installed gems, with stores separated by resolved Ruby version and ABI suffix to avoid mixing native extensions across incompatible runtimes.
 - An `aliases` file with shorthand commands for common `pmrails-run` and `pmrails-compose` invocations.
@@ -28,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pmrails-new` and `pmrails-new-plus` now use the shared `lib/pmrails.sh` runtime setup instead of carrying their own inline Podman logic.
 - `pmrails-new-plus` now adds both `/.pmrails/var/` and `/.pmrails/config.local` to the generated app's `.gitignore`.
 - Plain numeric Rails versions passed to `pmrails-new` and `pmrails-new-plus` are expanded to pessimistic RubyGems requirements, so `8.1` installs the latest compatible `8.1.x` release.
+- The default `PMRAILS_PORTS` value now binds port 3000 to `127.0.0.1` instead of all host interfaces.
 - Legacy entrypoints now delegate to the new command surface instead of duplicating container-launch logic.
 - CLI usage errors now consistently begin with `Usage:`.
 - Configuration and validation errors detected by PmRails now consistently exit with status 1; external command failures continue to preserve their exit status.
