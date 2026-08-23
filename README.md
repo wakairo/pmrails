@@ -152,8 +152,8 @@ alias pmrails-crails='pmrails-cmpexe bin/rails'
 PmRails has three primary modes:
 
 1. **Create a new Rails application only** — runs `rails new` inside a container.
-2. **Create and develop with a single Rails container** — uses a managed gem store, then runs day-to-day Rails commands with `pmrails-run`.
-3. **Create and develop with Compose** — uses the same managed gem store, then uses `.pmrails/compose.yaml` and `pmrails-compose` to operate a multi-container environment (Rails + database + Selenium, etc.).
+2. **Create and develop with a single Rails container** — runs day-to-day Rails commands with `pmrails-run`.
+3. **Create and develop with Compose** — uses `.pmrails/compose.yaml` and `pmrails-compose` to operate a multi-container environment (Rails + database + Selenium, etc.).
 
 These modes share the same building blocks and can be combined freely:
 
@@ -170,7 +170,7 @@ To opt out, pass an explicit RubyGems requirement, such as `'= 8.1.0'` to pin an
 ### 1. Create a New Rails Application Only
 
 Use this mode when you only want to generate the application files and intend to run the application in another environment.
-`pmrails-new` is a thin wrapper around `rails new`; it behaves almost the same as `rails new`.
+`pmrails-new` is a wrapper around `rails new`; it behaves almost the same as `rails new`.
 
 Navigate to a temporary directory. For example:
 
@@ -190,9 +190,9 @@ pmrails-new 8.1 sample_app1 --database=postgresql
 ### 2. Create and Develop with a Single Rails Container
 
 Use this mode when you plan to continue developing the application with PmRails using a single container that runs Rails directly.
-Gems are installed inside a PmRails-managed container environment, so the application can be developed without relying on the host Ruby environment.
+Gems are installed inside a PmRails-managed gem store, so the application can be developed without relying on the host Ruby environment.
 
-> **Note:** This section shows development with **SQLite**. However, you can use external databases (PostgreSQL, MySQL, etc.) by configuring your application — see **Using an External Database** below for examples.
+> **Note:** This section shows development with **SQLite**. However, you can use external databases (PostgreSQL, MySQL, etc.) by configuring your application — see [Using an External Database](#using-an-external-database) for examples.
 
 #### Create a New Rails Application Using `pmrails-new-plus`
 
@@ -216,7 +216,6 @@ When using this command, any `rails new` options can be specified after the appl
 `pmrails-new-plus` automatically performs the following tasks:
 
 - Creates a new Rails application
-- Installs gems in the managed PmRails gem store
 - Adds `/.pmrails/var/` and `/.pmrails/config.local` to `.gitignore`
 
 #### Run Rails Commands
@@ -257,7 +256,6 @@ pmrails-rrails console
 ### 3. Create and Develop with Compose
 
 Use this mode when you want PmRails to spin up Rails together with a database, a Selenium browser, or other services as separate containers.
-Gems use the same managed PmRails gem store as `pmrails-run`, so the host Ruby environment stays untouched.
 
 In this mode, think of the Compose environment as a long-lived workspace, not a one-shot container.
 You usually bring it up once, run many `exec` commands while it is running, stop it when you want to pause, start it again when you return, and finally tear it down when you are done.
